@@ -24,7 +24,7 @@
   <div class="pp-info"><div class="pp-title"><h1>${e(p.title)}</h1><button type="button" class="pp-share" data-pp-share aria-label="Copiar link do produto">${icon.share}</button></div>${p.brand||back?`<p class="pp-sub">${e(p.brand||back.title)}</p>`:''}<p class="pp-sku" id="pp-sku" aria-live="polite" hidden></p><div id="pp-price" aria-live="polite"></div>
   ${cs.length?`<div class="pp-block"><h2>Cor: <span id="pp-color"></span></h2><div class="pp-colors" role="group" aria-label="Escolha a cor">${cs.map((c,i)=>{const u=p.color_images?.[c]||p.images[0]?.url;return `<button type="button" data-pp-color="${i}" aria-label="${e(c)}">${u?`<img src="${img(u)}" alt="">`:''}<small>${e(c)}</small></button>`;}).join('')}</div></div>`:''}
   ${ss.length?`<div class="pp-block"><div class="pp-row"><h2>Tamanho</h2>${p.size_table?.length?'<button type="button" class="pp-link" data-pp-table>Tabela de medidas</button>':''}</div>${p.fit_note?`<p class="pp-fit"><strong>Acerte o tamanho:</strong><br>${e(p.fit_note)}</p>`:''}<div class="pp-sizes" id="pp-sizes" role="group" aria-label="Escolha o tamanho"></div></div>`:''}
-  ${kitBlock()}<p id="pp-msg" class="pp-msg" role="alert"></p>${p.free_shipping?'<p class="pp-good">Frete grátis neste produto</p>':''}${p.lead_days?`<p class="pp-sub">Sob encomenda: envio em até ${Number(p.lead_days)} dias úteis.</p>`:''}
+  ${kitBlock()}<p id="pp-stock" class="pp-stock" aria-live="polite" hidden></p><p id="pp-msg" class="pp-msg" role="alert"></p>${p.free_shipping?'<p class="pp-good">Frete grátis neste produto</p>':''}${p.lead_days?`<p class="pp-sub">Sob encomenda: envio em até ${Number(p.lead_days)} dias úteis.</p>`:''}
   <button type="button" class="button pp-buy" data-pp-buy>Adicionar à sacola</button><button type="button" class="button outline pp-fav" data-pp-fav></button>
   <p class="pp-sharing">Compartilhar: <a id="pp-wa" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="pp-link" data-pp-share>Copiar link</button></p>
   <form class="pp-block pp-ship" id="pp-ship"><h2><label for="pp-cep">Calcular frete</label></h2><div><input id="pp-cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000"><button>Calcular</button></div><div id="pp-quote" role="status"></div><div class="pp-row"><a href="#/info/trocas">Trocas e devoluções</a><a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei o CEP</a></div></form>
@@ -59,12 +59,19 @@
   if(!p.kit)return '';const both=p.kit.pieces.some(x=>x.sold_alone);
   return `<div class="pp-block pp-kit"><h2 class="kit-title">${both?'Compre o look':'Monte seu kit'}</h2><p class="pp-sub">${both?'Leve o kit completo ou só a peça que você quer.':'Escolha o tamanho de cada peça.'}</p>${p.kit.pieces.map((x,i)=>{
    const u=x.thumbnail&&!p.images.some(m=>m.url===x.thumbnail)?ctx.safeURL(x.thumbnail,true):'',one=x.variants.length===1&&!x.variants[0].title;
-   return `<div class="kit-piece">${u?`<img src="${e(u)}" alt="">`:''}<div class="kit-body"><div class="kit-name"><strong>${e(x.title)}</strong>${x.sold_alone?`<span id="kit-price-${i}">${reais(low(x))}</span>`:''}</div>${one?`<p class="pp-sub">${x.is_available?'Tamanho único':'Esgotado'}</p>`:`<div class="pp-sizes kit-sizes${x.variants.some(v=>v.color)?' wide':''}" role="group" aria-label="Tamanho de ${e(x.title)}">${x.variants.map((v,n)=>`<button type="button" data-kit-size="${i}:${n}" aria-pressed="false" ${v.is_available?'':'disabled'} aria-label="${e(v.title)}${v.is_available?'':', esgotado'}">${e(v.title)}</button>`).join('')}</div>`}${x.sold_alone&&x.is_available?`<button type="button" class="kit-one" data-kit-one="${i}">Adicionar só esta peça</button>`:''}</div></div>`;}).join('')}<p id="kit-save" class="pp-good"></p></div>`;
+   return `<div class="kit-piece">${u?`<img src="${e(u)}" alt="">`:''}<div class="kit-body"><div class="kit-name"><strong>${e(x.title)}</strong>${x.sold_alone?`<span id="kit-price-${i}">${reais(low(x))}</span>`:''}</div>${one?`<p class="pp-sub">${x.is_available?'Tamanho único':'Esgotado'}</p>`:`<div class="pp-sizes kit-sizes${x.variants.some(v=>v.color)?' wide':''}" role="group" aria-label="Tamanho de ${e(x.title)}">${x.variants.map((v,n)=>`<button type="button" data-kit-size="${i}:${n}" aria-pressed="false" ${v.is_available?'':'disabled'} aria-label="${e(v.title)}${v.is_available?'':', esgotado'}">${e(v.title)}</button>`).join('')}</div>`}<p id="kit-stock-${i}" class="pp-stock" aria-live="polite" hidden></p>${x.sold_alone&&x.is_available?`<button type="button" class="kit-one" data-kit-one="${i}">Adicionar só esta peça</button>`:''}</div></div>`;}).join('')}<p id="kit-save" class="pp-good"></p></div>`;
+ }
+ // Quantidade em estoque. Produto sem estoque controlado não mostra número.
+ const units=n=>n===1?'Última unidade disponível':n<=3?`Últimas ${n} unidades disponíveis`:`${n} unidades disponíveis`;
+ function stock(v,pool){
+  const box=main.querySelector('#pp-stock'),open=pool.filter(x=>x.is_available),known=!p.kit&&open.length>0&&open.every(x=>x.manage_inventory&&Number.isInteger(x.inventory_quantity)),n=known?open.reduce((s,x)=>s+x.inventory_quantity,0):0;
+  box.hidden=!n;box.classList.toggle('few',n>0&&n<=3);box.textContent=!n?'':v||open.length===1&&!sizes().length?units(n):`${units(n)}${color?' nesta cor':''}. Escolha o tamanho para ver a quantidade de cada um.`;
  }
  function kitUpdate(){
   const list=p.kit.pieces,sum=list.reduce((s,x,i)=>s+(x.variants.find(v=>v.id===picks[i])?.price??low(x)),0),now=p.variants[0].prices[0].sale_amount??p.variants[0].prices[0].amount;
   main.querySelectorAll('[data-kit-size]').forEach(b=>{const [i,n]=b.dataset.kitSize.split(':').map(Number);b.setAttribute('aria-pressed',String(list[i].variants[n].id===picks[i]));});
-  list.forEach((x,i)=>{const t=main.querySelector('#kit-price-'+i),v=x.variants.find(v=>v.id===picks[i]);if(t&&v)t.textContent=reais(v.price);});
+  list.forEach((x,i)=>{const t=main.querySelector('#kit-price-'+i),v=x.variants.find(v=>v.id===picks[i]);if(t&&v)t.textContent=reais(v.price);
+   const q=main.querySelector('#kit-stock-'+i),w=v||(x.variants.length===1?x.variants[0]:null),n=w?.is_available&&Number.isInteger(w.inventory_quantity)?w.inventory_quantity:0;q.hidden=!n;q.textContent=n?units(n):'';q.classList.toggle('few',n>0&&n<=3);});
   main.querySelector('#kit-save').textContent=list.every(x=>x.sold_alone)&&sum>now?`No kit você economiza ${reais(sum-now)}`:'';
  }
  function missing(i){const x=p.kit.pieces[i];message(`Escolha o tamanho: ${x.title}.`,true);main.querySelector(`[data-kit-size^="${i}:"]:not(:disabled)`)?.focus();}
@@ -78,7 +85,7 @@
   const cs=colors(),ss=sizes();if(cs.length){main.querySelector('#pp-color').textContent=color;main.querySelectorAll('[data-pp-color]').forEach((b,i)=>{b.setAttribute('aria-pressed',String(cs[i]===color));b.classList.toggle('out',!p.variants.some(x=>x.color===cs[i]&&x.is_available));});}
   if(ss.length)main.querySelector('#pp-sizes').innerHTML=ss.map((s,i)=>{const x=find(color,s),ok=x?.is_available;return `<button type="button" data-pp-size="${i}" aria-pressed="${s===size}" ${ok?'':'disabled'} aria-label="${e(s)}${ok?'':', esgotado'}">${e(s)}</button>`;}).join('');
   const sold=!pool.some(x=>x.is_available),buy=main.querySelector('[data-pp-buy]');buy.disabled=sold;buy.textContent=sold?'Esgotado':p.kit?`Levar o kit completo · ${money(now)}`:'Adicionar à sacola';if(p.kit)kitUpdate();
-  message(v?.manage_inventory&&v.is_available&&v.inventory_quantity<=3?`Últimas ${v.inventory_quantity} unidades`.replace('Últimas 1 unidades','Última unidade'):'');
+  message('');stock(v,pool);
   main.querySelector('#pp-specs').innerHTML=[[ 'Cor',color],['Tamanhos',ss.join(', ')],['Marca',p.brand]].filter(x=>x[1]).map(([k,t])=>`<li>${k}: ${e(t)}</li>`).join('');fav();
  }
  function message(t,bad=false){const m=main.querySelector('#pp-msg');m.textContent=t;m.classList.toggle('bad',bad);}
