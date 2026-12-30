@@ -18,3 +18,5 @@
 @media(max-width:600px){.co-pix{grid-template-columns:minmax(0,1fr)}.co-pix img{margin:auto}.co-pix .button{width:100%;justify-content:center}}
 .co-test{margin:0 0 18px}.co-pix .button{margin-bottom:12px}#co-pay .fine{margin-top:14px}
 .co-services{grid-column:1/-1}.co-services>strong{display:block;margin-bottom:10px}.co-services .co-tip{margin:0}
+
+.co-nota{margin:20px 0}

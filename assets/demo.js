@@ -12,6 +12,7 @@
   if(p==='/api/shop/catalog')return json(200,await ler('catalog'));
   if(p==='/api/shop/session')return json(200,{csrf:'demo',configured:true});
   if(p.startsWith('/api/shop/products/')){produtos??=await ler('products');const product=produtos[decodeURIComponent(p.slice(19))];return product?json(200,{product}):json(404,{error:'Produto não encontrado.'});}
+  if(p.startsWith('/api/shop/sku/')){const r=(await ler('skus'))[decodeURIComponent(p.slice(14)).toUpperCase()];return r?json(200,r):json(404,{error:'Produto não encontrado.'});}
   if(p==='/api/customer/status')return json(200,{configured:true,local:true,mode:'required'});
   if(p==='/api/customer/me')return json(401,{error:'Entre na sua conta.'});
   if(p.startsWith('/api/customer/'))return json(503,{error:'Esta é uma demonstração: o cadastro só funciona na loja completa. Nada do que você digitou foi salvo.'});
