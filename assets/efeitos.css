@@ -1,0 +1,11 @@
+/* Efeitos: vitrines que acendem e topo de vidro */
+.fx-apagado{filter:brightness(.15)}
+.header{background:rgba(0,0,0,.72)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)}
+#main .product-card .product-image{background:#141414}
+/* LEDs do banner: a moldura e as luzes da parede falham em momentos diferentes, nunca mais de duas piscadas seguidas */
+.led{position:absolute;inset:0;pointer-events:none}.led picture{display:block;opacity:0;animation:led-moldura 6s linear infinite;-webkit-mask:linear-gradient(90deg,#000 42%,transparent 52%);mask:linear-gradient(90deg,#000 42%,transparent 52%)}.led picture+picture{animation-name:led-parede;-webkit-mask:linear-gradient(90deg,transparent 42%,#000 52%);mask:linear-gradient(90deg,transparent 42%,#000 52%)}.led img{width:100%;height:100%;object-fit:cover}
+@keyframes led-moldura{0%,8%,10.5%,14%,16%,60%,62.5%,100%{opacity:0}8.4%,10%{opacity:1}14.4%,15.5%{opacity:.7}60.4%,62%{opacity:1}}
+@keyframes led-parede{0%,33%,35.5%,39%,41%,84%,86.5%,100%{opacity:0}33.4%,35%{opacity:.95}39.4%,40.5%{opacity:.6}84.4%,86%{opacity:.95}}
+.slide:not(.on) .led picture,.slides:has(.slides-pause[aria-label^="Continuar"]) .led picture{animation:none}
+@media(max-width:640px){.led picture{display:none}.led picture+picture{display:block;-webkit-mask:none;mask:none}}
+@media(prefers-reduced-motion:reduce){.led{display:none}}
