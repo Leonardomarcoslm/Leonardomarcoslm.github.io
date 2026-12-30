@@ -24,13 +24,22 @@
  const status=v=>({pending:'Em andamento',completed:'Concluído',archived:'Arquivado',canceled:'Cancelado',captured:'Pago',not_paid:'Não pago',awaiting:'Aguardando pagamento',refunded:'Reembolsado',partially_refunded:'Reembolsado parcialmente',not_fulfilled:'Preparando pedido',partially_fulfilled:'Preparado parcialmente',fulfilled:'Preparado',shipped:'Enviado',partially_shipped:'Enviado parcialmente',returned:'Devolvido',partially_returned:'Devolvido parcialmente',requires_action:'Aguardando atualização',not_required:'Pagamento não necessário'}[v]||'Consulte o atendimento');
  const url=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
  function addressForm(a={}){return form('address',`<input type="hidden" name="id" value="${esc(a.id||'')}">`+Object.entries({label:'Nome do endereço',recipient:'Destinatário',postal_code:'CEP (somente números)',street:'Rua',number:'Número',complement:'Complemento',district:'Bairro',city:'Cidade',state:'UF'}).map(([k,label])=>field(k,label,'text',`value="${esc(a[k]||'')}" maxlength="${({postal_code:8,state:2,number:20,label:60,recipient:120,street:160})[k]||100}" ${k==='complement'?'':'required'} ${k==='postal_code'?'inputmode="numeric" pattern="[0-9]{8}"':''} ${k==='state'?'pattern="[A-Z]{2}"':''}`)).join(''),'Salvar endereço');}
+ // Loja sem cadastro de clientes: mostra o que fica salvo neste aparelho.
+ const saved=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[];}catch{return [];}};
+ function noAccount(){
+  const orders=saved('maquinista.pedidos').filter(o=>/^[A-Za-z0-9_-]{10,200}$/.test(o?.token||'')),favorites=saved('maquinista-favoritos').length;
+  const draw=d=>`<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  frame('Minha conta',`<div class="conta-vazia">${orders.length?`<h2>Seus pedidos</h2><ul class="conta-pedidos">${orders.map(o=>`<li><a href="#/pedido/${esc(o.token)}"><span>Pedido ${o.number?'nº '+esc(o.number):''}</span><small>${esc(date(o.created))} · ver andamento</small></a></li>`).join('')}</ul><button type="button" class="text-button" data-customer-action="forget-orders">Apagar a lista deste aparelho</button>`:'<h2>Aqui você compra sem criar conta</h2><p>Quando fizer um pedido, ele aparece nesta página para você acompanhar.</p>'}</div>
+  <div class="conta-blocos"><a href="#/favoritos">${draw('M12 20s-8-4.700-8-10.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 15.300 12 20 12 20z')}<strong>Favoritos</strong><span>${favorites?`${favorites} ${favorites===1?'peça salva':'peças salvas'}`:'Guarde as peças que você curtiu'}</span></a><button type="button" data-action="cart">${draw('M5 8h14l1 13H4L5 8zM8 8V7a4 4 0 0 1 8 0v1')}<strong>Sacola</strong><span>Veja o que você já separou</span></button><a href="#/info/contato">${draw('M21 11.500a8.500 8.500 0 0 1-12.500 7.500L3 21l2-5.500A8.500 8.500 0 1 1 21 11.500z')}<strong>Falar com a loja</strong><span>Dúvida de pedido, tamanho ou troca</span></a></div>`);
+ }
+ document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-customer-action="forget-orders"]'))return;ev.preventDefault();ev.stopImmediatePropagation();try{localStorage.removeItem('maquinista.pedidos');}catch{/* nada salvo */}noAccount();},true);
  async function mount(main,path,query){root=main;const gen=++generation;
   const routePart=path.split('/')[2]||'';
   checkoutFlow=query.get('checkout')==='1'||(routePart==='confirmar'&&hasCheckoutIntent());
   if(checkoutFlow)rememberCheckout();
   try{
   const config=await api('status');if(gen!==generation||(location.hash.slice(1)||'/').split('?')[0]!==path)return;
-  if(!config.configured){frame('Minha conta','<p>A área de clientes está em configuração. Consulte as opções de compra disponíveis na sacola.</p><button class="button" data-action="cart">Voltar à sacola</button>');return;}
+  if(!config.configured){noAccount();return;}
   const part=routePart|| (checkoutFlow&&['entrar','cadastro'].includes(query.get('modo'))?query.get('modo'):'');
   if(part==='confirmar'){
    if(query.get('token_hash')){verification={token_hash:query.get('token_hash'),type:query.get('type')};history.replaceState(null,'',location.pathname+location.search+'#'+accountHash('confirmar'));}
