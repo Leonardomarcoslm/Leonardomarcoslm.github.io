@@ -38,7 +38,10 @@
   checkoutFlow=query.get('checkout')==='1'||(routePart==='confirmar'&&hasCheckoutIntent());
   if(checkoutFlow)rememberCheckout();
   try{
-  const config=await api('status');if(gen!==generation||(location.hash.slice(1)||'/').split('?')[0]!==path)return;
+  const config=await api('status');if(gen!==generation)return;
+  // Loja com contas próprias. No modo direto não existe cadastro.
+  if(config.local){if(config.mode==='direct')noAccount();else await window.MaquinistaAccount.mount(root,path,query);return;}
+  if((location.hash.slice(1)||'/').split('?')[0]!==path)return;
   if(!config.configured){noAccount();return;}
   const part=routePart|| (checkoutFlow&&['entrar','cadastro'].includes(query.get('modo'))?query.get('modo'):'');
   if(part==='confirmar'){
