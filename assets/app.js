@@ -150,6 +150,7 @@
   const track=root.querySelector('.product-shelf-track');if(!track)return;
   const max=Math.max(0,track.scrollWidth-track.clientWidth),left=track.scrollLeft;
   const prev=root.querySelector('[data-shelf-step="-1"]'),next=root.querySelector('[data-shelf-step="1"]');
+  if(root.hasAttribute('data-loop')){if(prev)prev.disabled=max<=2;if(next)next.disabled=max<=2;const p=root.querySelector('[data-shelf-pause]');if(p)p.hidden=max<=2;return;}
   if(prev)prev.disabled=left<=2;
   if(next)next.disabled=left>=max-2;
  }
@@ -157,13 +158,31 @@
   main.querySelectorAll('.product-shelf-carousel').forEach(root=>{
    const track=root.querySelector('.product-shelf-track');
    track.addEventListener('scroll',()=>updateShelfControls(root),{passive:true});
-   updateShelfControls(root);
+   updateShelfControls(root);if(root.hasAttribute('data-loop'))autoShelf(root,track);
   });
+ }
+ // Um passo na vitrine sem fim: quando acaba a fila, o cartão da outra ponta muda de lugar antes de deslizar.
+ const calm=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function loopStep(track,n){
+  const first=track.firstElementChild,max=track.scrollWidth-track.clientWidth;if(!first||max<=2)return;
+  const d=first.getBoundingClientRect().width+(parseFloat(getComputedStyle(track).columnGap)||0),at=Math.round(track.scrollLeft/d)*d,jump=left=>track.scrollTo({left,behavior:'instant'});
+  let from=at;if(n>0&&at+d>max+2){track.append(first);from=at-d;jump(from);}else if(n<0&&at<d-2){track.prepend(track.lastElementChild);from=at+d;jump(from);}
+  track.scrollTo({left:from+n*d,behavior:calm()?'auto':'smooth'});
+ }
+ // Gira sozinha a cada 3,5 s. Espera quando a pessoa está com o mouse, o dedo ou o teclado ali, ou longe da vitrine.
+ let shelfTimer;
+ function autoShelf(root,track){
+  clearInterval(shelfTimer);const button=root.querySelector('[data-shelf-pause]');let stopped=calm(),seen=false,wait=0;
+  const paint=()=>{button.setAttribute('aria-label',stopped?'Girar categorias automaticamente':'Pausar categorias');button.innerHTML=stopped?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="2.4"/></svg>';};paint();
+  button.addEventListener('click',()=>{stopped=!stopped;wait=0;paint();});
+  const hold=()=>{wait=Date.now()+6000;};for(const type of['touchstart','touchmove','wheel'])track.addEventListener(type,hold,{passive:true});root.addEventListener('click',ev=>{if(ev.target.closest('[data-shelf-step]'))hold();});
+  new IntersectionObserver(list=>{seen=list.at(-1).isIntersecting;},{threshold:.4}).observe(track);
+  shelfTimer=setInterval(()=>{if(!root.isConnected)return clearInterval(shelfTimer);if(stopped||!seen||document.hidden||Date.now()<wait||track.matches(':hover')||track.contains(document.activeElement)||document.querySelector('dialog[open]'))return;loopStep(track,1);},3500);
  }
  document.addEventListener('click',ev=>{
   const button=ev.target.closest('[data-shelf-step]');if(!button||button.disabled)return;
   const root=button.closest('.product-shelf-carousel'),track=root?.querySelector('.product-shelf-track'),first=track?.firstElementChild;
-  if(!first)return;
+  if(!first)return;if(root.hasAttribute('data-loop')){loopStep(track,Number(button.dataset.shelfStep));return;}
   const gap=parseFloat(getComputedStyle(track).columnGap)||0;
   const distance=first.getBoundingClientRect().width+gap;
   track.scrollBy({left:Number(button.dataset.shelfStep)*distance,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -200,7 +219,7 @@
   const key=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),big=new Set();
   if(!(cfg.homeLayout?.hidden||[]).includes('featuredCategories'))for(const f of Array.isArray(cfg.featuredCategories)?cfg.featuredCategories:[])if(f?.active){big.add(key(f.title));const m=/[?&]categoria=([^&#]+)/.exec(f.href||'');if(m)try{big.add(key(decodeURIComponent(m[1])));}catch{/* link inválido: vale só o título */}}
   const cards=collections.filter(c=>!big.has(key(c.title))).map(c=>{const p=products.find(p=>(p.product_collections||[]).some(x=>x.collection_id===c.id));if(!p)return '';const img=cfg.categoryImages.find(i=>i.collectionId===c.id)?.image||p.image;return `<a class="cat-card" href="#/catalogo?categoria=${encodeURIComponent(c.title)}">${img?picture(img,'',''):''}<span class="cat-name">${esc(c.title)}</span><span class="cat-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>`;}).join('');
-  return cards?`<section class="section product-shelf product-shelf-carousel cat-shelf" aria-labelledby="cat-title"><div class="section-head product-shelf-head"><div><h2 id="cat-title">Categorias</h2></div><div class="product-shelf-actions"><a class="text-link" href="#/catalogo">Ver tudo</a><div class="product-shelf-controls"><button type="button" class="product-shelf-arrow" data-shelf-step="-1" aria-controls="cat-track" aria-label="Categorias anteriores">${arrow(-1)}</button><button type="button" class="product-shelf-arrow" data-shelf-step="1" aria-controls="cat-track" aria-label="Próximas categorias">${arrow(1)}</button></div></div></div><div id="cat-track" class="product-shelf-track" tabindex="0" role="region" aria-label="Categorias da loja">${cards}</div></section>`:'';};
+  return cards?`<section class="section product-shelf product-shelf-carousel cat-shelf" data-loop aria-labelledby="cat-title"><div class="section-head product-shelf-head"><div><h2 id="cat-title">Categorias</h2></div><div class="product-shelf-actions"><a class="text-link" href="#/catalogo">Ver tudo</a><div class="product-shelf-controls"><button type="button" class="cat-pause" data-shelf-pause></button><button type="button" class="product-shelf-arrow" data-shelf-step="-1" aria-controls="cat-track" aria-label="Categorias anteriores">${arrow(-1)}</button><button type="button" class="product-shelf-arrow" data-shelf-step="1" aria-controls="cat-track" aria-label="Próximas categorias">${arrow(1)}</button></div></div></div><div id="cat-track" class="product-shelf-track" tabindex="0" role="region" aria-label="Categorias da loja">${cards}</div></section>`:'';};
  const titles={sobre:'Sobre nós',trocas:'Trocas e devoluções',privacidade:'Privacidade',termos:'Termos de uso'};
  const aboutIcons={gem:'<path d="M6 3h12l4 6-10 13L2 9zM2 9h20M9 3l-3 6 6 13 6-13-3-6"/>',sparkles:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5zM5 2v6M2 5h6M19 17v5m-2.5-2.5h5"/>',shirt:'<path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c0 4-8 4-8 0z"/>',truck:'<path d="M2 5h13v13H2zM15 10h4l3 4v4h-7"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/>',globe:'<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',users:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 3 6v1"/>','shield-check':'<path d="m12 2 9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6zM8 12l3 3 5-6"/>',heart:'<path d="M20.8 5.5a5 5 0 0 0-7 0L12 7.3l-1.8-1.8a5 5 0 0 0-7 7L12 21l8.8-8.5a5 5 0 0 0 0-7z"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>'};
  function aboutPage(){window.MaquinistaAbout.mount(main,{cfg,esc,safeURL,picture,icons:aboutIcons});}

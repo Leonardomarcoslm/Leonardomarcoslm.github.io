@@ -29,3 +29,4 @@
 /* Mesmas letras nos títulos das vitrines da página inicial */
 #main .section-head h2{font-family:'Maquinista Titulo',var(--heading,Arial,sans-serif);font-weight:400;font-style:normal;text-transform:uppercase;letter-spacing:.035em;line-height:1.35}
 .info-page{max-width:820px}.info-page p{font-size:16px;line-height:1.7;margin:16px 0 0}.info-page h1{overflow-wrap:break-word}.info-page h2{font-size:22px;line-height:1.2;margin:40px 0 0;padding-left:14px;border-left:4px solid #e10600}.info-page h2+p{margin-top:12px}.info-page .button{margin-top:40px}
+#main .cat-shelf .product-shelf-track{scrollbar-width:none}#main .cat-shelf .product-shelf-track::-webkit-scrollbar{display:none}.cat-pause{width:44px;height:44px;display:grid;place-items:center;padding:0;background:none;color:#fff;border:1px solid #555;border-radius:4px}.cat-pause[hidden]{display:none}.cat-pause:hover{border-color:#fff}.cat-pause svg{width:18px;height:18px;fill:none;stroke:currentColor}
