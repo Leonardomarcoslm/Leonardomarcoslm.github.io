@@ -1,0 +1,75 @@
+/* Tema preto/vermelho — identidade oficial Loja do Maquinista. */
+:root{color-scheme:dark;--muted:#D9D9D9;--line:#1C1C1C}
+body{background:#000000;color:#FFFFFF}
+.header{background:#000000;border-bottom:1px solid #7A0000}
+.logo img{filter:brightness(0) invert(1)}
+footer .logo{background:transparent;padding:0}
+.demo-notice,.benefits,.editorial,.newsletter,footer,.dark-section{background:#0F0F0F;color:#FFFFFF}
+.topbar{background:#000000;border-bottom-color:#E10600}
+.demo-notice{color:#D9D9D9}
+.benefit>span,.sale-link,.category-card b,.email-row button{color:#FF1A1A}
+.desktop-nav a:hover,.text-link:hover,.footer-top a:hover{color:#FF1A1A}
+.desktop-nav a:after{background:#E10600}
+.section-head .eyebrow,.editorial .eyebrow,.social .eyebrow,.newsletter .eyebrow{color:#D9D9D9}
+.section-head .eyebrow:before{content:'';display:inline-block;width:18px;height:2px;background:#E10600;vertical-align:middle;margin-right:10px}
+.category-card{background:#0F0F0F;border:1px solid #1C1C1C}
+.category-card:hover{background:#1C1C1C;outline:none;border-color:#E10600}
+.product-image,.gallery-main,.thumbnails button,.cart-item img,.social-images img,.zoom-image{background:#1C1C1C}
+.badge{background:#1C1C1C;color:#FFFFFF;border:1px solid #D9D9D9}
+.badge.sale{background:#E10600;border-color:#E10600;color:#FFFFFF}
+.card-arrow,.dark-section .card-arrow{background:#E10600;color:#FFFFFF}
+.button.outline{color:#FFFFFF;border-color:#D9D9D9}
+.button.outline:hover{background:#1C1C1C;border-color:#E10600}
+.button:disabled{background:#1C1C1C;border-color:#1C1C1C;color:#D9D9D9;opacity:1}
+.button:disabled:hover{background:#1C1C1C;border-color:#1C1C1C}
+dialog{background:#0F0F0F;color:#FFFFFF;border-left:1px solid #1C1C1C}
+.drawer-head,.drawer-menu a,.cart-item,.search-results a,details{border-color:#1C1C1C}
+.drawer-head{border-bottom-color:#7A0000}
+.empty{background:#1C1C1C;color:#FFFFFF}
+input,select{color:#FFFFFF;accent-color:#E10600}
+select,input[type=search],input[type=number]{background:#1C1C1C;border-color:#D9D9D9;color:#FFFFFF}
+input::placeholder{color:#D9D9D9;opacity:1}
+.email-row{border-bottom-color:#D9D9D9}
+.email-row:focus-within{border-bottom-color:#FF1A1A}
+.email-row input{color:#FFFFFF}
+.buy-row{background:#000000}
+.size-options span,.cart-controls button,.thumbnails button{border-color:#D9D9D9}
+.size-options input:checked+span{background:#E10600;border-color:#E10600;color:#FFFFFF}
+.size-options span:hover{border-color:#FF1A1A}
+.toast{background:#1C1C1C;color:#FFFFFF;border-left:3px solid #E10600}
+.skip{background:#E10600;color:#FFFFFF}
+.footer-bottom{border-top-color:#7A0000}
+/* SVGs locais de demonstração: fundo escuro definido no próprio asset.
+   Fotografias reais mantêm suas cores; não aplicar inversão às imagens de catálogo. */
+
+/* Duas campanhas independentes no topo, inspiradas na hierarquia da referência. */
+.brand-hero,.product-campaign{position:relative;isolation:isolate;overflow:hidden;background:#000;min-height:500px;height:clamp(500px,42vw,720px)}
+.campaign-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.brand-hero .campaign-photo{object-position:center}
+.brand-hero-copy{width:48%;height:100%;padding:clamp(25px,4vw,70px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.campaign-logo{filter:brightness(0) invert(1);width:min(100%,470px);height:auto;margin-bottom:25px}
+.brand-hero .eyebrow,.product-campaign .eyebrow{font-size:10px;color:#D9D9D9;margin-bottom:14px}
+.brand-hero h1{font-size:clamp(30px,3.1vw,48px);line-height:1.05;letter-spacing:-.035em;white-space:pre-line}
+.brand-hero-copy p,.product-campaign-copy p{color:#D9D9D9;margin:20px 0 25px;font-size:13px}
+.brand-hero h1{color:#FFFFFF}.brand-hero h1::first-line{color:#FF1A1A}
+.campaign-divider{display:flex;justify-content:center;align-items:center;gap:clamp(15px,4vw,65px);padding:18px 20px;border-top:1px solid #1C1C1C;border-bottom:1px solid #7A0000;background:#0F0F0F;font-size:9px;font-weight:600;letter-spacing:.15em;color:#D9D9D9}
+.campaign-divider span[aria-hidden]{color:#FF1A1A}
+.product-campaign{height:clamp(500px,43vw,700px)}
+.product-campaign-copy{margin-left:57%;width:43%;height:100%;padding:35px clamp(24px,4vw,65px) 35px 10px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.product-campaign h2{font-size:clamp(32px,3.5vw,58px);line-height:1.05;white-space:pre-line;color:#FF1A1A}
+.product-campaign h2::first-line{color:#FFFFFF}
+.product-campaign small{display:block;color:#D9D9D9;font-size:9px;margin-top:25px;max-width:310px}
+@media(min-width:1900px){.brand-hero-copy{padding-left:max(70px,calc((100vw - 1700px)/2))}}
+@media(max-width:767px){
+ .brand-hero,.product-campaign{height:auto;min-height:0;display:flex;flex-direction:column}
+ .campaign-photo{position:relative;inset:auto;z-index:auto;flex:none;object-fit:cover}
+ .brand-hero .campaign-photo{height:340px;object-position:75% center}
+ .brand-hero-copy{width:100%;padding:25px 24px 35px;background:#000}
+ .campaign-logo{width:260px;margin-bottom:20px}
+ .brand-hero h1{font-size:34px}.brand-hero-copy p{font-size:12px;margin:14px 0 22px}
+ .campaign-divider{gap:15px;padding:14px 12px;font-size:8px;letter-spacing:.08em;flex-wrap:wrap}
+ .campaign-divider span:nth-last-child(-n+2){display:none}
+ .product-campaign .campaign-photo{height:350px;object-position:10% center}
+ .product-campaign-copy{margin-left:0;width:100%;height:auto;padding:28px 24px 35px;background:#000}
+ .product-campaign h2{font-size:34px}.product-campaign small{margin-top:18px}
+}
