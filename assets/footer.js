@@ -10,7 +10,7 @@
   const social=[['Instagram',s.instagramUrl||c.instagramUrl],['Facebook',s.facebookUrl||c.facebookUrl],['WhatsApp',s.whatsappUrl]].map(([n,u])=>[n,safeURL(u||'')]).filter(([,u])=>/^https:/.test(u));
   // Mostra só o que a loja realmente configurou.
   const help=[link('#/info/contato','Fale com a loja'),cfg.localCheckout?link('#/favoritos','Meus favoritos'):'',link('#/conta','Minha conta'),c.email?link('mailto:'+c.email,c.email):'',c.phone?link('tel:'+tel(c.phone),c.phone):'',c.whatsapp?link('https://wa.me/'+(d=>d.length<12?'55'+d:d)(String(c.whatsapp).replace(/\D/g,'')),'WhatsApp '+c.whatsapp):''].join('');
-  const benefits=[['#/info/trocas','swap','Trocas e devoluções'],['#/info/termos','lock','Compra segura'],['#/catalogo','truck','Frete calculado pelo CEP'],['#/info/contato','help','Precisa de ajuda?']];
+  const benefits=[['#/info/trocas','swap','Trocas e devoluções'],['#/info/termos','lock','Compra segura'],['#/catalogo','truck','Belo Horizonte e região'],['#/info/contato','help','Precisa de ajuda?']];
   const words=String(cfg.brand.name||'').trim().split(/\s+/),big=words.sort((a,b)=>b.length-a.length)[0]||'LOJA';
   root.className='foot';root.innerHTML=`<nav class="foot-benefits" aria-label="Atendimento">${benefits.map(([h,i,t])=>`<a href="${h}">${icon[i]}<span>${t}</span></a>`).join('')}</nav>
   <div class="foot-main"><div class="foot-brand"><div class="foot-call"><a class="logo" href="#/" aria-label="${esc(cfg.brand.name)}, início"><img src="${esc(safeURL(cfg.brand.logo,true))}" alt="${esc(cfg.brand.name)}" width="2160" height="720" loading="lazy"></a></div></div>

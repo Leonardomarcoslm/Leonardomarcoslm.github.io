@@ -21,10 +21,12 @@
   if(p==='/api/shop/cart/items'){
    const itens=guardada();
    if(metodo==='POST'){
-    produtos??=await ler('products');const produto=Object.values(produtos).find(x=>x.variants.some(v=>v.id===dados.variant_id)),v=produto?.variants.find(x=>x.id===dados.variant_id);
+    produtos??=await ler('products');let produto=Object.values(produtos).find(x=>x.variants.some(v=>v.id===dados.variant_id)),v=produto?.variants.find(x=>x.id===dados.variant_id);
+    if(!v)for(const k of Object.values(produtos))for(const x of k.kit?.pieces||[])if(x.sold_alone&&!v){v=x.variants.find(o=>o.id===dados.variant_id);if(v){produto={title:x.title,thumbnail:x.thumbnail};v={...v,prices:[{amount:v.price}]};}}
     if(!v)return json(404,{error:'Produto não encontrado.'});
-    const ja=itens.find(i=>i.id===v.id),preco=v.prices?.[0];
-    if(ja)ja.quantity=Math.min(10,ja.quantity+dados.quantity);else itens.push({id:v.id,title:produto.title,description:v.title||'',thumbnail:produto.thumbnail||produto.images?.[0]?.url||'',unit_price:preco?.sale_amount??preco?.amount??0,quantity:dados.quantity});
+    const opcoes=(produto.kit?.pieces||[]).map((x,i)=>[x,x.variants.find(o=>o.id===dados.parts?.[i])]);if(opcoes.some(([,o])=>!o))return json(400,{error:'Escolha o tamanho de cada peça do kit.'});
+    const chave=[v.id,...opcoes.map(([,o])=>o.id)].join('_'),ja=itens.find(i=>i.id===chave),preco=v.prices?.[0];
+    if(ja)ja.quantity=Math.min(10,ja.quantity+dados.quantity);else itens.push({id:chave,title:produto.title,description:opcoes.length?opcoes.map(([x,o])=>o.title?`${x.title}: ${o.title}`:x.title).join(' · '):v.title||'',thumbnail:produto.thumbnail||produto.images?.[0]?.url||'',unit_price:preco?.sale_amount??preco?.amount??0,quantity:dados.quantity});
    }else{const i=itens.findIndex(x=>x.id===dados.lineId);if(i<0)return json(404,{error:'Item não encontrado.'});if(metodo==='DELETE')itens.splice(i,1);else itens[i].quantity=Math.max(1,Math.min(10,dados.quantity));}
    salvar(itens);return json(200,sacola());
   }
