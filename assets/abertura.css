@@ -3,7 +3,7 @@
 #abertura.fim{opacity:0;visibility:hidden}
 #abertura video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}
 #abertura video.on{opacity:1}
-#abertura img{position:absolute;inset:0;margin:auto;width:min(60vw,420px);height:auto}
+#abertura>img{position:absolute;inset:0;margin:auto;width:min(60vw,420px);height:auto}
 #abertura video.on+img{display:none}
 #abertura::after{content:"";position:absolute;inset:auto 0 0;height:112px;background:linear-gradient(transparent,#000d);pointer-events:none}
 #abertura .barra{position:absolute;z-index:2;left:clamp(20px,5vw,72px);right:clamp(20px,5vw,72px);bottom:34px}
@@ -13,5 +13,16 @@
 #abertura button{position:absolute;z-index:3;top:18px;right:clamp(16px,4vw,40px);min-height:44px;padding:0 20px;background:#000a;border:1px solid #fff8;color:#fff;font:inherit;cursor:pointer}
 #abertura button:hover{background:#E10600;border-color:#E10600}
 #abertura button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#abertura.com-fotos>img{display:none}
+#abertura .fotos,#abertura .fotos img{position:absolute;inset:0;width:100%;height:100%}
+#abertura .fotos{overflow:hidden;animation:ab-perto 3.6s cubic-bezier(.2,.7,.3,1) both}
+#abertura .fotos img{object-fit:cover}
+#abertura .fotos img:nth-child(1){animation:ab-surge .5s ease both}
+#abertura .fotos img:nth-child(2){animation:ab-farol 1.1s .5s linear both}
+#abertura .fotos img:nth-child(3){animation:ab-nome .8s 1.8s cubic-bezier(.5,0,.3,1) both}
+@keyframes ab-perto{from{transform:scale(1.08)}}
+@keyframes ab-surge{from{opacity:0}}
+@keyframes ab-farol{0%{opacity:0}12%{opacity:.7}22%{opacity:.1}36%{opacity:.85}48%{opacity:.35}100%{opacity:1}}
+@keyframes ab-nome{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 html.com-abertura{overflow:hidden}
-@media(max-aspect-ratio:3/4){#abertura video{margin:auto;height:auto;aspect-ratio:720/1024;-webkit-mask:linear-gradient(transparent,#000 14%,#000 84%,transparent);mask:linear-gradient(transparent,#000 14%,#000 84%,transparent)}}
+@media(max-aspect-ratio:3/4){#abertura .fotos{overflow:visible}#abertura video,#abertura .fotos img{margin:auto;height:auto;aspect-ratio:720/1024;-webkit-mask:linear-gradient(transparent,#000 14%,#000 84%,transparent);mask:linear-gradient(transparent,#000 14%,#000 84%,transparent)}}
