@@ -65,7 +65,9 @@
  const units=n=>n===1?'Última unidade disponível':n<=3?`Últimas ${n} unidades disponíveis`:`${n} unidades disponíveis`;
  function stock(v,pool){
   const box=main.querySelector('#pp-stock'),open=pool.filter(x=>x.is_available),known=!p.kit&&open.length>0&&open.every(x=>x.manage_inventory&&Number.isInteger(x.inventory_quantity)),n=known?open.reduce((s,x)=>s+x.inventory_quantity,0):0;
-  box.hidden=!n;box.classList.toggle('few',n>0&&n<=3);box.textContent=!n?'':v||open.length===1&&!sizes().length?units(n):`${units(n)}${color?' nesta cor':''}. Escolha o tamanho para ver a quantidade de cada um.`;
+  box.hidden=!n;const each=!v&&sizes().length>1;box.classList.toggle('few',!each&&n>0&&n<=3);
+  // Sem tamanho escolhido, mostra um por um: a soma confundia.
+  box.textContent=!n?'':each?'Disponível por tamanho: '+open.map(x=>`${x.size} (${x.inventory_quantity})`).join(', '):units(n);
  }
  function kitUpdate(){
   const list=p.kit.pieces,sum=list.reduce((s,x,i)=>s+(x.variants.find(v=>v.id===picks[i])?.price??low(x)),0),now=p.variants[0].prices[0].sale_amount??p.variants[0].prices[0].amount;
